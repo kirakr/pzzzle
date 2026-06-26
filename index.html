@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>Academia Match Duel</title>
+
+  <!-- PWA / iOS Safari "Add to Home Screen" -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#1a0a1f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Match Duel" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" href="./assets/icon-180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <main class="game-shell">
+
+      <!-- ============== TITLE ============== -->
+      <section id="titleScreen" class="screen active title-screen">
+        <div class="stage-bg"></div>
+        <div class="stage-veil title-veil"></div>
+        <img class="title-char left"  src="./assets/char_player.png" alt="Player" />
+        <img class="title-char right" src="./assets/char_enemy.png"  alt="Enemy"  />
+        <div class="title-vs">VS</div>
+
+        <div class="title-card">
+          <p class="title-eyebrow">学園 × パズルバトル</p>
+          <h1 class="title-logo">Academia<br/>Match&nbsp;Duel</h1>
+          <p class="title-sub">ジェムを揃えて魔法を放て。<br/>連鎖を繋げてライバルを撃破！</p>
+
+          <div class="best-pill">
+            <span class="best-ico">★</span>
+            <span class="best-label">BEST</span>
+            <strong id="bestScoreTitle">0</strong>
+          </div>
+
+          <div class="title-buttons">
+            <button id="startButton" class="btn-primary"><span>はじめる</span></button>
+            <button id="openSettingsButton" class="btn-ghost">設定</button>
+          </div>
+
+          <ul class="title-tips">
+            <li>ドラッグして隣のジェムと入れ替え</li>
+            <li>同じ絵柄を3つ以上で攻撃発動</li>
+            <li>連鎖でダメージ倍率UP！</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============== BATTLE ============== -->
+      <section id="battleScreen" class="screen battle-screen">
+        <div class="stage-bg"></div>
+        <div class="stage-veil battle-veil"></div>
+
+        <button id="battleSettingsButton" class="cog-btn" aria-label="設定">⚙</button>
+
+        <!-- Top: characters + name/HP -->
+        <header class="duel-top">
+          <div class="fighter left">
+            <img class="fighter-art" src="./assets/char_player.png" alt="Player" />
+            <div class="fighter-card left">
+              <div class="name-row">
+                <span class="lv-chip blue">Lv<b id="playerLv">25</b></span>
+                <span class="fighter-name">プレイヤー</span>
+              </div>
+              <div class="hp-bar">
+                <div id="playerHpFill" class="hp-fill player"></div>
+                <div class="hp-text"><span class="hp-label">HP</span><span id="playerHpText">40,000 / 40,000</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="duel-center">
+            <div class="vs-mark">VS</div>
+            <div class="turn-medal">
+              <span class="turn-label">TURN</span>
+              <strong id="turnCount">1</strong>
+            </div>
+          </div>
+
+          <div class="fighter right">
+            <img class="fighter-art" src="./assets/char_enemy.png" alt="Enemy" />
+            <div class="fighter-card right">
+              <div class="name-row right">
+                <span class="fighter-name">ライバル</span>
+                <span class="lv-chip red">Lv<b id="enemyLv">23</b></span>
+              </div>
+              <div class="hp-bar">
+                <div id="enemyHpFill" class="hp-fill enemy"></div>
+                <div class="hp-text right"><span id="enemyHpText">40,000 / 40,000</span><span class="hp-label">HP</span></div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Tip + Skills -->
+        <section class="mid-strip">
+          <div class="tip-banner">
+            <span class="tip-deco left">✦</span>
+            <span id="tipsText">同じジェムを3つ以上そろえて攻撃！</span>
+            <span class="tip-deco right">✦</span>
+          </div>
+
+          <div class="skill-row">
+            <button class="skill-orb burst" data-skill="burst" aria-label="バースト">
+              <img src="./assets/skill_burst.png" alt="" />
+              <span class="skill-name">バースト</span>
+              <span class="skill-cd">3</span>
+            </button>
+            <button class="skill-orb heal" data-skill="heal" aria-label="ヒール">
+              <img src="./assets/skill_heal.png" alt="" />
+              <span class="skill-name">ヒール</span>
+              <span class="skill-cd">2</span>
+            </button>
+            <button class="skill-orb refresh" data-skill="refresh" aria-label="リフレッシュ">
+              <img src="./assets/skill_refresh.png" alt="" />
+              <span class="skill-name">再配置</span>
+              <span class="skill-cd">1</span>
+            </button>
+            <button class="skill-orb locked" disabled aria-label="ロック">
+              <span class="lock-ico">🔒</span>
+            </button>
+            <button class="skill-orb locked" disabled aria-label="ロック">
+              <span class="lock-ico">🔒</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Board -->
+        <section class="board-card">
+          <div class="board-ornament tl">✦</div>
+          <div class="board-ornament tr">✦</div>
+          <div class="board-ornament bl">✦</div>
+          <div class="board-ornament br">✦</div>
+          <div id="board" class="board" aria-label="Puzzle Board"></div>
+          <div id="handHint" class="hand-hint hidden">👆</div>
+        </section>
+
+        <!-- Hidden stats kept for game.js -->
+        <div class="hidden-stats">
+          <span id="scoreValue">0</span>
+          <span id="comboValue">0</span>
+          <span id="damageValue">0</span>
+        </div>
+      </section>
+
+      <!-- ============== RESULT ============== -->
+      <section id="resultScreen" class="screen result-screen">
+        <div class="stage-bg"></div>
+        <div class="stage-veil result-veil"></div>
+        <img class="result-char" id="resultChar" src="./assets/char_player.png" alt="" aria-hidden="true" />
+
+        <div class="result-card">
+          <p id="resultLabel" class="result-label">VICTORY</p>
+          <h2 id="resultTitle">勝利！</h2>
+          <p id="resultMessage" class="result-message">華やかな連鎖でライバルを撃破！</p>
+          <div class="result-grid">
+            <div><span>SCORE</span><strong id="resultScore">0</strong></div>
+            <div><span>TURN</span><strong id="resultTurns">0</strong></div>
+            <div><span>MAX COMBO</span><strong id="resultCombo">0</strong></div>
+            <div><span>BEST</span><strong id="resultBest">0</strong></div>
+          </div>
+          <div class="title-buttons">
+            <button id="retryButton" class="btn-primary"><span>もう一度</span></button>
+            <button id="backToTitleButton" class="btn-ghost">タイトルへ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============== SETTINGS ============== -->
+      <div id="settingsModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="settings-card">
+          <h2>設定</h2>
+          <label class="setting-row">
+            <span>音量</span>
+            <input id="masterVolume" type="range" min="0" max="100" step="1" />
+            <strong id="masterVolumeValue">70</strong>
+          </label>
+          <label class="setting-row">
+            <span>効果音</span>
+            <input id="sfxVolume" type="range" min="0" max="100" step="1" />
+            <strong id="sfxVolumeValue">80</strong>
+          </label>
+          <label class="setting-row">
+            <span>演出強度</span>
+            <input id="fxIntensity" type="range" min="0" max="100" step="1" />
+            <strong id="fxIntensityValue">75</strong>
+          </label>
+          <label class="toggle-row">
+            <span>モーション軽量化</span>
+            <input id="reduceMotion" type="checkbox" />
+          </label>
+          <button id="closeSettingsButton" class="btn-primary"><span>閉じる</span></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./game.js"></script>
+  <script>
+    // ---- iOS / PWA setup ----
+    // Register Service Worker for offline play (HTTPS / localhost only)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+    // Prevent multi-touch pinch zoom on iOS Safari
+    document.addEventListener('gesturestart',  (e) => e.preventDefault());
+    document.addEventListener('gesturechange', (e) => e.preventDefault());
+    document.addEventListener('gestureend',    (e) => e.preventDefault());
+    // Prevent double-tap zoom
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 350) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+    // Prevent rubber-band scroll on the document (game uses fixed layout)
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    // Refresh viewport units after orientation change (iOS quirk)
+    const setVH = () => {
+      document.documentElement.style.setProperty('--vh', window.innerHeight * 0.01 + 'px');
+    };
+    setVH();
+    window.addEventListener('resize', setVH);
+    window.addEventListener('orientationchange', setVH);
+  </script>
+</body>
+</html>
